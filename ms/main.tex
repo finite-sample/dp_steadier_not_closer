@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage{working-paper}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\input{../tabs/numbers.tex}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title{\scshape Steadier, Not Closer: What Response Error Can Explain in Deliberative Polls}
+\author{Gaurav Sood}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The same decline in observed within-group dispersion can come from converging
+opinions or more stable answers. We study the three statistics used in
+\emph{Deliberative Distortions}: change in within-group standard deviation,
+signed movement away from the scale midpoint, and signed movement toward an
+advantaged subgroup's initial mean. A decline in response-error variance can
+raise the first statistic without true convergence. Error in the initial mean
+can also generate apparent moderation, while error in the subgroup reference
+chiefly attenuates domination under equal-variance classical error. A simulation
+checks these distinct effects. Reproducing the corrected analysis from pinned
+\texttt{dp\_data} inputs, we find that a common true-variance-share sensitivity
+sets average latent homogenization to zero when T1 reliability is
+\HTippingShare\% of T2 reliability. Item-level evidence from three UK Health
+attitude scales shows mixed changes in internal consistency; it cannot identify
+the full-sample reliability change.
+The observed descriptive findings survive; their interpretation as changes in
+true opinions or consequences of deliberation requires further measurement data.
+\end{abstract}
+
+\section{Question and statistics}
+
+Did small-group deliberation bring participants' opinions closer, or did
+participants give steadier answers? The distinction matters for the positive
+but small homogenization reported across the group-issue pairs in
+\citet{luskin2022}. The same study reports slight moderation and little
+domination. We examine whether response error changes what these three
+observed statistics establish.
+
+Let $Y_{igt}=\theta_{igt}+e_{igt}$ be the score of participant $i$ in group $g$
+at wave $t$, with true opinion $\theta$ and mean-zero response error $e$.
+Suppress the issue index. Let $s_{gt}$ and $\bar Y_{gt}$ be the sample standard
+deviation and mean of available group responses. The article's statistics are
+\begin{align}
+ H_g &= s_{g1}-s_{g2},\\
+ P_g &= (\bar Y_{g2}-\bar Y_{g1})\operatorname{sgn}(\bar Y_{g1}-.5),\\
+ D_g &= (\bar Y_{g2}-\bar Y_{g1})
+        \operatorname{sgn}(\bar Y^A_{g1}-\bar Y_{g1}),
+\end{align}
+where $A$ denotes the advantaged subgroup. A zero reference gap leaves the
+signed statistic undefined. Positive $H$, $P$, and $D$ mean observed
+homogenization, polarization, and domination. The direction of $P$ is fixed by
+the \emph{initial} side of the midpoint, even if the group later crosses it.
+
+\section{What the three statistics reveal}
+
+Assume for now a fixed set of group members, errors independent across people
+and waves and independent of true opinions, and common error variance
+$\omega_t$ within a group at each wave. Conditional on the true opinions,
+\begin{equation}
+ \E(s_{gt}^2\mid\boldsymbol\theta_{gt})
+ =s_{gt}^2(\boldsymbol\theta)+\omega_t.
+ \label{eq:sample-variance}
+\end{equation}
+For population standard deviations the corresponding identity is
+$\sqrt{v_{\theta,1}+\omega_1}-\sqrt{v_{\theta,2}+\omega_2}$.
+The published $H$ subtracts \emph{standard deviations}, so it has no additive
+``true change plus error change'' decomposition. Nonetheless, even if true
+dispersion is fixed, reducing $\omega$ makes the population $H$ positive.
+For Gaussian responses and equal group sizes, the expected sample standard
+deviation is a positive size-dependent multiple of the population standard
+deviation, so the same sign result holds for expected sample $H$.
+Different people answering at the two waves introduce a separate composition
+effect that Equation~\ref{eq:sample-variance} does not remove.
+
+The signed mean statistics have a different problem. Write the true initial
+group mean as $\mu_1$, its true change as $\Delta$, and the two group-mean
+errors as $U_1,U_2$. If $U_1$ is normal with standard deviation $a$, independent
+of $U_2$ and $\Delta$, then, with $z=(\mu_1-.5)/a$,
+\begin{equation}
+ \E(P_g\mid\mu_1,\Delta)
+ =\Delta\{2\Phi(z)-1\}-2a\phi(z).
+ \label{eq:polarization}
+\end{equation}
+The second term is negative even when $\Delta=0$: selecting the initial side
+using a noisy T1 mean and then subtracting that same mean creates apparent
+moderation. Under these assumptions T2 error variance does not enter the
+expectation. Thus a change in reliability alone does not explain a signed
+mean change, but baseline error can affect its interpretation.
+
+For domination, let $q$ be the advantaged share, and let $U_A,U_B$ be their
+initial mean errors. The error in the group mean is
+$U=qU_A+(1-q)U_B$; the error in the advantaged-minus-group reference is
+$V=(1-q)(U_A-U_B)$. With equal person-level error variance $\omega$,
+\begin{equation}
+ \Cov(U,V)=q(1-q)\frac{\omega}{nq}
+ -(1-q)^2\frac{\omega}{n(1-q)}=0.
+ \label{eq:domination-covariance}
+\end{equation}
+Under Gaussian errors, $U$ and $V$ are then independent. If the true reference
+gap is $G$ and $V$ has standard deviation $b$, the expected signed statistic is
+$\Delta\{2\Phi(G/b)-1\}$: reference error can flip the sign and attenuate a
+true movement, but creates no average domination or opposition when
+$\Delta=0$. If the advantaged and disadvantaged person-level error variances
+are $\omega_A$ and $\omega_B$, then $\Cov(U,V)=(1-q)(\omega_A-\omega_B)/n$.
+For jointly normal errors the expected $D$ gains the baseline-error term
+$-2\Cov(U,V)\phi(G/b)/b$. Different respondents across waves and correlated
+errors can also change these results.
+
+\section{Simulation}
+
+We generated groups with fixed membership and Gaussian score error equal in
+variance to the mean of five independent noisy indicators. Separate parameters
+govern true convergence, true movement away from the midpoint, movement toward
+the advantaged initial mean, and error reduction.
+The Gaussian scores are an unbounded approximation to the normalized attitudes.
+The code applies exactly the three observed-score statistics above to both the
+true opinions and their noisy scores. Figure~\ref{fig:simulation} shows the
+means and central 95\% ranges across 200 replications per scenario.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../figs/simulation.pdf}
+\caption{The article's $H$, $P$, and $D$ on simulated true opinions and observed
+scores. Each point is the mean across 200 independent replications; bars span
+the 2.5th and 97.5th percentiles of replication estimates. Each replication has
+60 groups of 20 people. Error reduction changes item-error SD from .15 to .06;
+other scenarios alter one true mechanism or combine all changes.}
+\label{fig:simulation}
+\end{figure}
+
+Error reduction alone raises observed $H$ while true $H$ stays zero.
+Convergence raises both. A true polarization shift raises $P$ without requiring
+within-group convergence; a pull toward the advantaged initial mean raises $D$.
+Noisy initial group means make observed $P$ slightly negative even in the stable
+scenario, as Equation~\ref{eq:polarization} predicts. These are design checks,
+not estimated effects in Deliberative Polls.
+
+\section{How much of the original reading changes?}
+
+We reproduce the corrected \texttt{dp\_distortions} pair-level estimates using
+its historical participant scores and index dictionary, read from pinned
+\texttt{../dp\_data} files. Table~\ref{tab:observed} gives the observed
+statistics. The mean within-group SD falls from \ObservedTOneSD\ at T1 to
+\ObservedTTwoSD\ at T2, a mean $H$ of \ObservedH\ on the zero-to-one score
+scale. The mean $P$ is \ObservedP; education $D$ is \EducationD. The absolute
+change column shows the size of a typical pair-level movement before positive
+and negative movements cancel. These values describe recorded answers, and the
+source data and code reproduce the corrected counts exactly.
+
+\begin{table}[H]
+\centering
+\caption{Corrected observed-score statistics, equally weighting valid
+group-issue pairs. Signed mean and mean absolute change use the same pairs in
+each row and are in zero-to-one score units. Positive means narrower
+within-group SD for $H$, group-mean movement away from the T1 midpoint side
+for $P$, and movement toward the advantaged subgroup's T1 mean for $D$.
+Positive-pair shares include zero changes in the denominator. For $H$, mean
+within-group SD is \ObservedTOneSD\ at T1 and \ObservedTTwoSD\ at T2.}
+\label{tab:observed}
+\input{../tabs/observed_claims.tex}
+\end{table}
+
+The UK Health source survey permits a narrower check using three multi-item
+attitude scores whose source responses reproduce the historical scores exactly.
+Table~\ref{tab:reliability} calculates Cronbach's alpha separately at T1 and
+T2 after subtracting each item's discussion-group mean. The same participants
+with every component observed at both waves enter each row. The two scores
+with narrower observed dispersion have lower alpha at T2; the score with
+higher alpha has wider observed dispersion. These \ReliabilityPairs\ of
+\ObservedHPairs\ valid $H$ pairs provide no evidence of a common increase in
+internal consistency. Alpha
+measures item covariation; treating it as the true-variance share requires
+additional assumptions about the items and their errors
+\citep{cronbach1951,mcneish2018}.
+
+\begin{table}[H]
+\centering
+\caption{Within-group internal consistency for three UK Health attitude
+scores. Alpha uses group-centered item responses from participants with all
+items observed at both waves. Observed $H$ is the mean T1-minus-T2 sample SD
+across the 15 groups for each score, using those same participants. Positive
+$H$ means narrower recorded answers.}
+\label{tab:reliability}
+\input{../tabs/attitude_reliability.tex}
+\end{table}
+
+\newpage
+The observed $H$ alone cannot separate convergence from steadier answers.
+To show the amount of error change needed, suppose the same fraction $r_t$ of
+observed within-group variance is true variance in every valid pair at wave
+$t$. This fraction is reliability under classical response error. Plugging
+these shares into each pair's SD gives the sensitivity statistic
+\begin{equation}
+ \bar H_{\theta}(r_1,r_2)
+ =\sqrt{r_1}\,\overline{s_1}-\sqrt{r_2}\,\overline{s_2}.
+ \label{eq:sensitivity}
+\end{equation}
+It crosses zero when $r_1/r_2=\HTippingShare\%$: reliability rises between
+waves. For the illustrative case $r_2=1$, assigning \HErrDrop\% of T1 observed
+variance to error and none of T2 to error eliminates average true
+homogenization. This is a
+variance-component plug-in calculation, not an
+identified correction: the attitude-score error shares are unmeasured and may
+vary by poll, issue, group, and wave. The published $H$ also uses available
+respondents at each wave, whereas the calculation holds composition fixed.
+
+For $P$ and $D$, the key empirical question is how close the T1 reference is
+to a tie. Table~\ref{tab:signs} reports the fraction of pairs whose initial
+reference margin is within .025 score units of zero. It also shows the mean
+chance that an \emph{additional}, independent normal perturbation with SD .02
+at the mean-contrast level would reverse the sign. These are forward
+perturbations around the observed margins, not posterior probabilities that
+the article's assigned signs were wrong.
+
+\begin{table}[H]
+\centering
+\caption{Sensitivity of T1 sign choices among pairs with defined observed
+$P$ or $D$. The last column assumes an additional independent normal error
+with SD .02 in the relevant group-mean contrast. No attitude reliability
+estimate is used.}
+\label{tab:signs}
+\input{../tabs/sign_sensitivity.tex}
+\end{table}
+
+Only \PSignMargin\% of defined $P$ pairs lie within .025 of the midpoint.
+Using observed margins as proxies for true margins, Equation~\ref{eq:polarization}
+would yield mean null moderation of \PNullBiasAtTwo\ at group-mean error SD
+.02, compared with observed $P=\ObservedP$. The proxy and error SD are
+assumptions, so this is a diagnostic, not a subtraction from $P$. The
+domination margins show where reference signs are most fragile; under equal
+classical error they do not imply a systematic spurious $D$.
+
+The descriptive conclusion of small average observed changes stays. The small
+positive $H$ does not establish true convergence. Baseline error may contribute
+to the negative $P$, but the example perturbation accounts for little of it.
+The small $D$ values remain observed signed movements; reference uncertainty
+weakens claims about their true direction. None of these pre-post comparisons
+identifies what deliberation caused: the historical analysis lacks a matched
+survey-only control arm and attitude-item reliability estimates for the full
+set of indices.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
