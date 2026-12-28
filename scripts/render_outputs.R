@@ -87,7 +87,7 @@ latex_table <- knitr::kable(
   table_data,
   format = "latex",
   booktabs = TRUE,
-  caption = "Simulation decomposition. Entries are means and 95\\% simulation intervals.",
+  caption = "Simulation decomposition. Entries are means and 95% simulation intervals.",
   label = "simulation-decomposition",
   linesep = ""
 )

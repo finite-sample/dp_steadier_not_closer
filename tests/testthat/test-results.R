@@ -15,3 +15,8 @@ test_that("the simulation separates the three mechanisms", {
   expect_gt(estimate("convergence_only", "latent_homogenization"), .2)
   expect_gt(estimate("divergence_only", "latent_between_change"), .1)
 })
+
+test_that("the LaTeX caption escapes the percent sign once", {
+  table_lines <- readLines(project_file("results", "simulation_table.tex"))
+  expect_true(any(grepl("95\\% simulation intervals", table_lines, fixed = TRUE)))
+})
